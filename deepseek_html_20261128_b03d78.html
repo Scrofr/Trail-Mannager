@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Trail Mannager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#000000;
+  --ink:#FFFFFF;
+  --surface:#0A0A0A;
+  --surface-2:#141414;
+  --border:#222222;
+  --border-2:#333333;
+  --muted:#888888;
+  --accent:#FF3B30;      /* rouge effort (style Fractionne) */
+  --accent-2:#FF9500;    /* orange progression */
+  --green:#30D158;
+  --blue:#0A84FF;
+  --radius:6px;
+  --radius-sm:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Archivo',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;
+  min-height:100vh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit}
+a{color:var(--accent)}
+
+/* Header */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  background:var(--paper);
+  border-bottom:1px solid var(--border);
+  max-width:900px;margin:0 auto;
+}
+.avatar-btn{
+  position:relative;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--border-2);background:var(--surface);
+  overflow:hidden;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-weight:700;font-size:16px;
+}
+.avatar-btn img{width:100%;height:100%;object-fit:cover}
+.avatar-edit{
+  position:absolute;bottom:-1px;right:-1px;
+  background:var(--accent);color:#fff;width:16px;height:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;border-radius:50%;border:1px solid var(--paper);
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.brand svg{width:18px;height:18px;color:var(--accent)}
+
+/* Layout */
+.container{max-width:900px;margin:0 auto;padding:20px 18px}
+
+/* Tab bar */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--paper);
+  border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:100;
+}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:none;border:0;color:var(--muted);
+  font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+  padding:10px 4px 8px;cursor:pointer;transition:color .15s;
+}
+.tabbar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.active{color:var(--accent)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 18px;border-radius:var(--radius);
+  border:1px solid var(--border-2);background:transparent;
+  color:var(--ink);font-weight:600;font-size:13px;
+  cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:.5px;
+}
+.btn:hover{background:var(--surface-2);border-color:var(--muted)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#FF2A1F;border-color:#FF2A1F}
+.btn-success{background:var(--green);border-color:var(--green);color:#000}
+.btn-success:hover{background:#2BC44A;border-color:#2BC44A}
+.btn-danger{background:transparent;border-color:var(--accent);color:var(--accent)}
+.btn-danger:hover{background:rgba(255,59,48,.12)}
+.btn-sm{padding:7px 12px;font-size:11px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Cards */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;margin-bottom:12px;
+}
+.card.clickable{cursor:pointer;transition:border-color .15s}
+.card.clickable:hover{border-color:var(--accent)}
+.card h2{font-size:20px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.card h3{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.card h4{font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+
+/* Forms */
+.field{margin-bottom:14px}
+.field label{
+  display:block;font-size:10px;font-weight:700;color:var(--muted);
+  margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;
+}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--paper);border:1px solid var(--border-2);
+  border-radius:var(--radius-sm);color:var(--ink);
+  padding:11px 13px;font-size:15px;font-family:inherit;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:80px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:480px){.grid-3{grid-template-columns:1fr 1fr}.grid-3>:last-child{grid-column:span 2}}
+
+.page-title{font-size:26px;font-weight:800;margin-bottom:22px;letter-spacing:-.5px}
+.section-title{font-size:18px;font-weight:700;margin-bottom:14px}
+
+/* Empty */
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty svg{width:48px;height:48px;margin-bottom:14px;stroke:var(--muted);fill:none;stroke-width:1.5}
+.empty p{margin-bottom:18px;font-size:14px}
+
+/* Progress */
+.progress{height:22px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;position:relative}
+.progress-bar{height:100%;background:var(--accent);transition:width .3s;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff}
+
+/* Accordion */
+.accordion{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;background:var(--surface);overflow:hidden}
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:none;border:0;width:100%;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-align:left}
+.accordion-header:hover{background:var(--surface-2)}
+.accordion-body{display:none;padding:0 18px 18px}
+.accordion.open .accordion-body{display:block}
+.accordion.open .chev{transform:rotate(180deg)}
+.chev{transition:transform .2s;color:var(--muted);font-size:12px}
+
+/* Session item */
+.session-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--paper);margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.session-item:hover{border-color:var(--accent)}
+.session-item.completed{border-color:var(--green)}
+.session-item .session-title{font-weight:600;font-size:14px}
+.session-item .session-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.session-item .check{color:var(--green);font-weight:800}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 9px;border-radius:3px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;border:1px solid var(--border-2);color:var(--muted)}
+.badge-blue{border-color:var(--blue);color:var(--blue)}
+.badge-green{border-color:var(--green);color:var(--green)}
+
+/* Timer */
+.timer-fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 230px);padding:20px;text-align:center}
+.timer-phase{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:3px;margin-bottom:18px}
+.timer-phase.warmup,.timer-phase.cooldown{color:var(--muted)}
+.timer-phase.effort{color:var(--accent)}
+.timer-phase.recovery{color:var(--blue)}
+.timer-display{font-size:clamp(76px,24vw,170px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin:14px 0}
+.timer-reps{font-size:17px;color:var(--muted);margin-bottom:34px;font-weight:600}
+.timer-controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* List */
+.list-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:0}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-value{font-size:19px;font-weight:800}
+.stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;font-weight:700}
+
+/* Search */
+.search-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius);color:var(--ink);padding:11px 13px;font-family:inherit}
+.search-bar select{background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius);color:var(--ink);padding:11px 13px;font-family:inherit}
+
+/* Utils */
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}
+.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.text-muted{color:var(--muted)}.text-blue{color:var(--blue)}.text-green{color:var(--green)}
+.text-sm{font-size:13px}.text-xs{font-size:12px}.text-center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+/* ============================================================================
+   TRAIL MANNAGER — Single-file — v2
+   Corrections : style Fractionne, parsing Strava robuste, génération auto plan,
+                 suppression des préréglages.
+   ============================================================================ */
+
+/* -------------------- UTILS -------------------- */
+function fmtDuration(seconds){if(!seconds||seconds<0)return'0m';const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),s=Math.floor(seconds%60);if(h>0)return`${h}h${String(m).padStart(2,'0')}m`;return`${m}m${String(s).padStart(2,'0')}s`}
+function fmtDurationLong(seconds){const s=Math.max(0,Math.floor(seconds));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+function fmtPace(secPerKm){if(!secPerKm||!isFinite(secPerKm)||secPerKm<=0)return'—';const m=Math.floor(secPerKm/60),s=Math.round(secPerKm%60);return`${m}:${String(s).padStart(2,'0')}`}
+function fmtDate(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}
+function parseDuration(str){if(typeof str==='number')return str;if(!str)return 0;str=String(str).trim();if(/^\d+(\.\d+)?$/.test(str))return parseFloat(str);const parts=str.split(':').map(Number);if(parts.length===3)return parts[0]*3600+parts[1]*60+parts[2];if(parts.length===2)return parts[0]*60+parts[1];return 0}
+function daysBetween(a,b){const d1=new Date(a);d1.setHours(0,0,0,0);const d2=new Date(b);d2.setHours(0,0,0,0);return Math.round((d2-d1)/86400000)}
+function todayISO(){return new Date().toISOString().slice(0,10)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function normalizeHeader(h){return String(h).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+
+/* -------------------- STATE -------------------- */
+const STATE_KEY='trail-mannager-state-v2';
+const EMPTY_STATE=()=>({profile:null,goal:null,plan:{weeks:[]},presets:[]});
+function loadState(){try{const raw=localStorage.getItem(STATE_KEY);if(!raw)return EMPTY_STATE();return{...EMPTY_STATE(),...JSON.parse(raw)}}catch{return EMPTY_STATE()}}
+function saveState(state){localStorage.setItem(STATE_KEY,JSON.stringify({profile:state.profile,goal:state.goal,plan:state.plan,presets:state.presets}))}
+
+/* -------------------- DB -------------------- */
+const DB_NAME='trail-mannager';const DB_VERSION=2;let _db=null;
+function getDB(){if(_db)return Promise.resolve(_db);return new Promise((res,rej)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('activities')){db.createObjectStore('activities',{keyPath:'id'})}};req.onsuccess=()=>{_db=req.result;res(_db)};req.onerror=()=>rej(req.error)})}
+function putActivities(list){return getDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('activities','readwrite');const store=tx.objectStore('activities');for(const a of list)store.put(a);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}))}
+function getAllActivities(){return getDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('activities','readonly');const req=tx.objectStore('activities').getAll();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)}))}
+function deleteActivity(id){return getDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('activities','readwrite');tx.objectStore('activities').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}))}
+function clearActivities(){return getDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('activities','readwrite');tx.objectStore('activities').clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)}))}
+const db={putActivities,getAllActivities,deleteActivity,clearActivities};
+
+/* -------------------- STRAVA PARSER (amélioré) -------------------- */
+async function parseStravaZip(file,onProgress){
+  const zip=await JSZip.loadAsync(file);
+  const csvEntry=Object.values(zip.files).find(f=>!f.dir&&f.name.toLowerCase().endsWith('.csv')&&f.name.toLowerCase().includes('activities'))
+    ||Object.values(zip.files).find(f=>!f.dir&&f.name.toLowerCase().endsWith('.csv'));
+  if(!csvEntry)throw new Error("Aucun fichier activities.csv trouvé dans l'archive.");
+  const csvText=await csvEntry.async('text');
+  const parsed=Papa.parse(csvText,{header:true,skipEmptyLines:true});
+  if(!parsed.data.length)throw new Error('Le fichier CSV est vide.');
+
+  const H={};
+  for(const h of(parsed.meta.fields||[]))H[normalizeHeader(h)]=h;
+
+  const activities=[];let processed=0;
+  for(const row of parsed.data){
+    const act=mapStravaRow(row,H);
+    if(act)activities.push(act);
+    processed++;
+    if(onProgress&&processed%50===0)onProgress(processed,parsed.data.length);
+  }
+  if(onProgress)onProgress(parsed.data.length,parsed.data.length);
+  return activities;
+}
+
+/** Recherche une valeur dans une ligne CSV en faisant une correspondance partielle sur les clés normalisées. */
+function pick(row,H,partials){
+  const keys=Object.keys(H);
+  for(const part of partials){
+    // 1) correspondance exacte
+    if(H[part]&&row[H[part]]!=null&&row[H[part]]!=='')return row[H[part]];
+    // 2) correspondance partielle (ex: "distance1" contient "distance")
+    const match=keys.find(k=>k.includes(part)&&row[H[k]]!=null&&row[H[k]]!=='');
+    if(match)return row[H[match]];
+  }
+  return '';
+}
+
+function mapStravaRow(row,H){
+  // Champs texte
+  const id=pick(row,H,['activiteid','activityid','id']);
+  const date=pick(row,H,['datedelactivite','activitydate','date']);
+  const title=pick(row,H,['nomdelactivite','activityname','name']);
+  const typeRaw=pick(row,H,['typedactivite','activitytype','type']);
+  const desc=pick(row,H,['description','notes']);
+  const filename=pick(row,H,['fichier','filename','file']);
+
+  // Distance : Strava exporte en mètres. On accepte aussi "distance" dans n'importe quelle colonne.
+  const distRaw=pick(row,H,['distance']);
+  const distanceMeters=parseFloat(distRaw)||0;
+  const distanceKm=distanceMeters/1000;
+
+  // Durées
+  const elapsedRaw=pick(row,H,['duree','elapsedtime','duration']);
+  const movingRaw=pick(row,H,['tempsenmouvement','movingtime']);
+  const elapsedSec=parseDuration(elapsedRaw);
+  const movingSec=parseDuration(movingRaw)||elapsedSec;
+
+  // Dénivelé
+  const dplus=parseFloat(pick(row,H,['denivelepositif','elevationgain']))||0;
+  const dminus=parseFloat(pick(row,H,['denivelenegatif','elevationloss']))||0;
+
+  // Allure
+  const paceRaw=pick(row,H,['alluremoyenne','averagepace']);
+  let avgPace=0;
+  if(paceRaw){
+    const s=String(paceRaw);
+    if(s.includes(':')){const[m,sec]=s.split(':').map(Number);avgPace=(m||0)*60+(sec||0)}
+    else avgPace=parseFloat(s)||0;
+  }else if(distanceKm>0&&movingSec>0){avgPace=movingSec/distanceKm}
+
+  // FC
+  const avgHR=parseFloat(pick(row,H,['fcmoyenne','averageheartrate']))||null;
+  const maxHR=parseFloat(pick(row,H,['fcmax','maxheartrate']))||null;
+
+  if(!date&&!title)return null;
+
+  return{
+    id:id||('strava-'+date+'-'+Math.random().toString(36).slice(2,8)),
+    stravaId:id,
+    title:title||'Activité',
+    date,
+    type:normalizeActivityType(typeRaw),
+    distance:distanceKm,
+    duration:elapsedSec,
+    movingTime:movingSec,
+    elevationGain:dplus,
+    elevationLoss:dminus,
+    avgPace,
+    avgHR,
+    maxHR,
+    description:desc,
+    filename,
+    source:'strava',
+  };
+}
+
+function normalizeActivityType(t){
+  const s=String(t).toLowerCase();
+  if(s.includes('trail'))return'Trail';
+  if(s.includes('hike')||s.includes('randonn'))return'Randonnée';
+  if(s.includes('run')||s.includes('cour')||s.includes('course'))return'Course à pied';
+  if(s.includes('walk')||s.includes('march'))return'Marche';
+  if(s.includes('ride')||s.includes('velo')||s.includes('cycl'))return'Vélo';
+  if(s.includes('swim')||s.includes('nage'))return'Natation';
+  return t||'Autre';
+}
+
+/* -------------------- CTX -------------------- */
+const ctx={state:null,db:db,navigate:null,save:null,rerender:null};
+
+/* -------------------- ONBOARDING -------------------- */
+function renderOnboarding(root,onDone){
+  let step=1;
+  const profile={name:'',age:'',weight:'',vma:'',maxHR:'',photo:null};
+  let activities=[];
+  const goal={name:'',date:'',distance:'',dPlus:'',startDate:todayISO(),secondary:[]};
+
+  function render(){
+    root.innerHTML=`
+      <div class="container" style="max-width:560px;padding-top:36px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+          <div style="width:38px;height:38px;border:1px solid var(--border-2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--accent)">
+            ${mountainIcon()}
+          </div>
+          <div>
+            <div style="font-weight:800;letter-spacing:2px;font-size:12px">TRAIL MANNAGER</div>
+            <div class="text-xs text-muted">Configuration · Étape ${step}/3</div>
+          </div>
+        </div>
+        <div id="stepContainer"></div>
+      </div>`;
+    const sc=root.querySelector('#stepContainer');
+    if(step===1)renderStep1(sc);
+    if(step===2)renderStep2(sc);
+    if(step===3)renderStep3(sc);
+  }
+
+  function renderStep1(el){
+    el.innerHTML=`
+      <h2 class="page-title">Informations personnelles</h2>
+      <div class="card">
+        <div class="field">
+          <label>Photo de profil</label>
+          <div class="row">
+            <div id="photoPreview" class="avatar-btn" style="width:58px;height:58px;cursor:default">
+              ${profile.photo?`<img src="${profile.photo}" alt="">`:`<span>?</span>`}
+            </div>
+            <input type="file" id="photoInput" accept="image/*" style="display:none">
+            <button class="btn btn-sm" id="photoBtn">Choisir une photo</button>
+          </div>
+        </div>
+        <div class="field"><label>Nom / Pseudo *</label><input type="text" id="name" value="${escapeHtml(profile.name)}"></div>
+        <div class="grid-2">
+          <div class="field"><label>Âge</label><input type="number" id="age" value="${profile.age}"></div>
+          <div class="field"><label>Poids (kg)</label><input type="number" step="0.1" id="weight" value="${profile.weight}"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>VMA (km/h)</label><input type="number" step="0.1" id="vma" value="${profile.vma}"></div>
+          <div class="field"><label>FC Max (bpm)</label><input type="number" id="maxHR" value="${profile.maxHR}"></div>
+        </div>
+        <div class="row mt-16" style="justify-content:flex-end">
+          <button class="btn btn-primary" id="next1">Continuer</button>
+        </div>
+      </div>`;
+    const photoInput=el.querySelector('#photoInput');
+    el.querySelector('#photoBtn').onclick=()=>photoInput.click();
+    photoInput.onchange=e=>{
+      const f=e.target.files[0];if(!f)return;
+      const r=new FileReader();
+      r.onload=()=>{profile.photo=r.result;el.querySelector('#photoPreview').innerHTML=`<img src="${profile.photo}" alt="">`};
+      r.readAsDataURL(f);
+    };
+    el.querySelector('#next1').onclick=()=>{
+      profile.name=el.querySelector('#name').value.trim();
+      if(!profile.name){alert('Le nom est obligatoire.');return}
+      profile.age=+el.querySelector('#age').value||null;
+      profile.weight=+el.querySelector('#weight').value||null;
+      profile.vma=+el.querySelector('#vma').value||null;
+      profile.maxHR=+el.querySelector('#maxHR').value||null;
+      step=2;render();
+    };
+  }
+
+  function renderStep2(el){
+    el.innerHTML=`
+      <h2 class="page-title">Import Strava (optionnel)</h2>
+      <div class="card">
+        <p class="text-sm text-muted mb-16">Importez votre export officiel Strava (fichier .zip). Cette étape est facultative — vous pourrez l'importer plus tard depuis votre profil.</p>
+        <div class="field"><label>Package Strava (.zip)</label><input type="file" id="zipInput" accept=".zip"></div>
+        <div id="zipStatus" class="text-sm text-muted mb-16"></div>
+        <div class="row" style="justify-content:space-between">
+          <button class="btn" id="skip2">Passer</button>
+          <button class="btn btn-primary" id="next2">Continuer</button>
+        </div>
+      </div>`;
+    el.querySelector('#zipInput').onchange=async e=>{
+      const f=e.target.files[0];if(!f)return;
+      const status=el.querySelector('#zipStatus');
+      status.textContent='Analyse du fichier…';
+      try{
+        const parsed=await parseStravaZip(f,(n,total)=>{status.textContent=`Analyse ${n}/${total}…`});
+        activities=parsed;
+        status.innerHTML=`<span class="text-green">${parsed.length} activités trouvées.</span>`;
+      }catch(err){
+        status.innerHTML=`<span style="color:var(--accent)">Erreur : ${escapeHtml(err.message)}</span>`;
+      }
+    };
+    el.querySelector('#skip2').onclick=()=>{step=3;render()};
+    el.querySelector('#next2').onclick=()=>{step=3;render()};
+  }
+
+  function renderStep3(el){
+    el.innerHTML=`
+      <h2 class="page-title">Objectif initial</h2>
+      <div class="card">
+        <div class="field"><label>Nom de la course *</label><input type="text" id="goalName" value="${escapeHtml(goal.name)}"></div>
+        <div class="grid-2">
+          <div class="field"><label>Date course</label><input type="date" id="goalDate" value="${goal.date}"></div>
+          <div class="field"><label>Début préparation</label><input type="date" id="goalStart" value="${goal.startDate}"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Distance (km)</label><input type="number" step="0.1" id="goalDist" value="${goal.distance}"></div>
+          <div class="field"><label>D+ (m)</label><input type="number" id="goalDplus" value="${goal.dPlus}"></div>
+        </div>
+        <div class="row mt-16" style="justify-content:space-between">
+          <button class="btn" id="back3">Retour</button>
+          <button class="btn btn-success" id="done">Terminer</button>
+        </div>
+      </div>`;
+    el.querySelector('#back3').onclick=()=>{step=1;render()};
+    el.querySelector('#done').onclick=()=>{
+      goal.name=el.querySelector('#goalName').value.trim();
+      if(!goal.name){alert("Nom de l'objectif obligatoire.");return}
+      goal.date=el.querySelector('#goalDate').value;
+      goal.startDate=el.querySelector('#goalStart').value||todayISO();
+      goal.distance=+el.querySelector('#goalDist').value||0;
+      goal.dPlus=+el.querySelector('#goalDplus').value||0;
+      onDone({profile,goal,activities});
+    };
+  }
+  render();
+}
+
+/* -------------------- HOME -------------------- */
+function renderHome(el){
+  const{state}=ctx;const goal=state.goal;const plan=state.plan;const activities=state.activities;
+  const raceCard=(goal&&goal.name)?(()=>{
+    const days=goal.date?daysBetween(new Date(),new Date(goal.date)):null;
+    const daysText=days===null?'—':days>0?`${days} JOURS RESTANTS`:days===0?"AUJOURD'HUI":'PASSÉE';
+    return`<div class="card clickable" id="nextRace">
+      <h3>Next Race</h3><h2>${escapeHtml(goal.name)}</h2>
+      <h4>${daysText}${goal.distance?` · ${goal.distance} km`:''}${goal.dPlus?` · D+ ${goal.dPlus} m`:''}</h4></div>`;
+  })():`<div class="card clickable" id="nextRace"><h3>Next Race</h3><h2>Aucun objectif configuré</h2><h4>Cliquez pour définir votre course cible</h4></div>`;
+
+  const nextSession=findNextSession(plan);
+  const trainCard=nextSession?`<div class="card clickable" id="nextTrain" data-sid="${nextSession.session.id}">
+      <h3>Next Train</h3><h2>${escapeHtml(nextSession.session.title||nextSession.session.type)}</h2>
+      <h4>${sessionSummary(nextSession.session)}</h4></div>`:`<div class="card clickable" id="nextTrain"><h3>Next Train</h3><h2>Aucune séance planifiée</h2><h4>Créez votre plan d'entraînement</h4></div>`;
+
+  const sorted=[...activities].sort((a,b)=>new Date(b.date)-new Date(a.date));const last=sorted[0];
+  const lastCard=last?`<div class="card clickable" id="lastAct" data-aid="${last.id}">
+      <h3>Last activity</h3><h2>${escapeHtml(last.title)}</h2>
+      <h4>${last.distance.toFixed(1)} km · ${fmtDuration(last.movingTime||last.duration)}</h4></div>`:`<div class="card clickable" id="lastAct"><h3>Last activity</h3><h2>Aucune activité</h2><h4>Importez votre archive Strava ou validez une séance</h4></div>`;
+
+  el.innerHTML=`<h1 class="page-title">Accueil</h1>${raceCard}${trainCard}${lastCard}`;
+
+  el.querySelector('#nextRace').onclick=()=>ctx.navigate('goal');
+  el.querySelector('#nextTrain').onclick=()=>{const sid=el.querySelector('#nextTrain').dataset.sid;if(sid)ctx.navigate('training',{sessionId:sid});else ctx.navigate('training')};
+  el.querySelector('#lastAct').onclick=()=>{const aid=el.querySelector('#lastAct').dataset.aid;if(aid)ctx.navigate('activities',{activityId:aid});else ctx.navigate('activities')};
+}
+function findNextSession(plan){if(!plan?.weeks)return null;for(const w of plan.weeks){for(const s of(w.sessions||[])){if(!s.completed)return{week:w,session:s}}}return null}
+function sessionSummary(s){const parts=[];if(s.distance)parts.push(`${s.distance} km`);if(s.duration)parts.push(fmtDuration(s.duration*60));if(s.dPlus)parts.push(`D+ ${s.dPlus} m`);return parts.join(' · ')||s.type||'—'}
+
+/* -------------------- ACTIVITIES -------------------- */
+function renderActivities(el){
+  const{state}=ctx;let search='';let typeFilter='all';
+  const sorted=[...state.activities].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  function compute(){let list=sorted;if(search){const q=search.toLowerCase();list=list.filter(a=>(a.title||'').toLowerCase().includes(q))}if(typeFilter!=='all')list=list.filter(a=>a.type===typeFilter);return list}
+  function render(){
+    const list=compute();const types=[...new Set(sorted.map(a=>a.type))].sort();
+    const totalDist=state.activities.reduce((s,a)=>s+(a.distance||0),0);
+    const totalDplus=state.activities.reduce((s,a)=>s+(a.elevationGain||0),0);
+    el.innerHTML=`
+      <h1 class="page-title">Activités</h1>
+      ${state.activities.length>0?`
+        <div class="stats-row">
+          <div class="stat"><div class="stat-value text-blue">${totalDist.toFixed(0)}</div><div class="stat-label">km total</div></div>
+          <div class="stat"><div class="stat-value text-blue">${totalDplus.toFixed(0)}</div><div class="stat-label">m D+</div></div>
+          <div class="stat"><div class="stat-value text-green">${state.activities.length}</div><div class="stat-label">sorties</div></div>
+        </div>
+        <div class="search-bar">
+          <input type="search" id="search" placeholder="Rechercher…" value="${escapeHtml(search)}">
+          <select id="typeFilter"><option value="all">Tous</option>
+          ${types.map(t=>`<option value="${escapeHtml(t)}" ${t===typeFilter?'selected':''}>${escapeHtml(t)}</option>`).join('')}
+          </select>
+        </div>`:''}
+      <div id="list">
+        ${list.length===0?`<div class="empty">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <p>${state.activities.length===0?'Aucune activité importée.':'Aucun résultat.'}</p>
+            ${state.activities.length===0?`<button class="btn btn-primary" id="importBtn">Importer Strava (.zip)</button>`:''}
+          </div>`:list.map(a=>`
+          <div class="card clickable" data-id="${a.id}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(a.title)}</div>
+                <div class="text-xs text-muted">${fmtDate(a.date)} · ${escapeHtml(a.type)}</div>
+              </div>
+              <span class="badge ${a.source==='manual'?'badge-green':'badge-blue'}">${a.source==='manual'?'Plan':'Strava'}</span>
+            </div>
+            <div class="row mt-8 text-sm">
+              <span><span class="text-blue" style="font-weight:700">${a.distance.toFixed(2)}</span> km</span>
+              <span><span class="text-blue" style="font-weight:700">${fmtDuration(a.movingTime||a.duration)}</span></span>
+              ${a.elevationGain?`<span><span class="text-green" style="font-weight:700">${a.elevationGain.toFixed(0)}</span> m D+</span>`:''}
+              ${a.avgPace?`<span><span class="text-green" style="font-weight:700">${fmtPace(a.avgPace)}</span>/km</span>`:''}
+            </div>
+          </div>`).join('')}
+      </div>`;
+    const searchEl=el.querySelector('#search');
+    if(searchEl)searchEl.oninput=e=>{search=e.target.value;const pos=searchEl.selectionStart;render();const ne=el.querySelector('#search');ne.focus();ne.setSelectionRange(pos,pos)};
+    const tf=el.querySelector('#typeFilter');
+    if(tf)tf.onchange=e=>{typeFilter=e.target.value;render()};
+    el.querySelectorAll('[data-id]').forEach(c=>{c.onclick=()=>ctx.navigate('activities',{activityId:c.dataset.id})});
+    const imp=el.querySelector('#importBtn');
+    if(imp)imp.onclick=()=>ctx.navigate('profile');
+  }
+  render();
+}
+
+function renderActivityDetail(el,id){
+  const{state}=ctx;const a=state.activities.find(x=>x.id===id);
+  if(!a){ctx.navigate('activities');return}
+  el.innerHTML=`
+    <button class="btn btn-sm mb-16" id="back">← Retour</button>
+    <h1 class="page-title">${escapeHtml(a.title)}</h1>
+    <div class="text-sm text-muted mb-16">${fmtDate(a.date)} · ${escapeHtml(a.type)}${a.source==='manual'?' · Séance plan':''}</div>
+    <div class="card"><h3>Distance</h3><div class="stat-value text-blue" style="font-size:30px">${a.distance.toFixed(2)} km</div></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-value text-blue">${fmtDuration(a.movingTime||a.duration)}</div><div class="stat-label">Temps</div></div>
+      <div class="stat"><div class="stat-value text-green">${fmtPace(a.avgPace)}</div><div class="stat-label">Allure</div></div>
+      <div class="stat"><div class="stat-value text-blue">${(a.elevationGain||0).toFixed(0)} m</div><div class="stat-label">D+</div></div>
+    </div>
+    <div class="card">
+      <h3>Détails</h3>
+      <table style="width:100%;font-size:14px">
+        <tr><td class="text-muted" style="padding:6px 0">Temps écoulé</td><td style="text-align:right">${fmtDuration(a.duration)}</td></tr>
+        <tr><td class="text-muted" style="padding:6px 0">Temps en mouvement</td><td style="text-align:right">${fmtDuration(a.movingTime)}</td></tr>
+        ${a.elevationGain?`<tr><td class="text-muted" style="padding:6px 0">D+</td><td style="text-align:right">${a.elevationGain.toFixed(0)} m</td></tr>`:''}
+        ${a.elevationLoss?`<tr><td class="text-muted" style="padding:6px 0">D-</td><td style="text-align:right">${a.elevationLoss.toFixed(0)} m</td></tr>`:''}
+        ${a.avgHR?`<tr><td class="text-muted" style="padding:6px 0">FC moyenne</td><td style="text-align:right">${a.avgHR} bpm</td></tr>`:''}
+        ${a.maxHR?`<tr><td class="text-muted" style="padding:6px 0">FC max</td><td style="text-align:right">${a.maxHR} bpm</td></tr>`:''}
+      </table>
+    </div>
+    ${a.description?`<div class="card"><h3>Notes</h3><p class="text-sm">${escapeHtml(a.description)}</p></div>`:''}
+    ${a.source==='manual'?`<button class="btn btn-danger btn-block" id="deleteBtn">Supprimer cette activité</button>`:''}
+  `;
+  el.querySelector('#back').onclick=()=>ctx.navigate('activities');
+  const del=el.querySelector('#deleteBtn');
+  if(del)del.onclick=async()=>{
+    if(!confirm('Supprimer cette activité ?'))return;
+    await ctx.db.deleteActivity(a.id);
+    state.activities=state.activities.filter(x=>x.id!==a.id);
+    ctx.navigate('activities');
+  };
+}
+
+/* -------------------- TOOLS -------------------- */
+let timerState=null;let timerInterval=null;let audioCtx=null;
+
+function renderTools(el){
+  el.innerHTML=`
+    <h1 class="page-title">Outils</h1>
+    <div class="card clickable" id="timerCard"><h3>Outil 1</h3><h2>Fractionné</h2><h4>Minuteur d'intervalles avec signaux sonores</h4></div>
+    <div class="card clickable" id="calcCard"><h3>Outil 2</h3><h2>Calculateur d'allure</h2><h4>Distance · Temps · Allure · Vitesse · D+</h4></div>`;
+  el.querySelector('#timerCard').onclick=()=>ctx.navigate('tools',{tool:'timer'});
+  el.querySelector('#calcCard').onclick=()=>ctx.navigate('tools',{tool:'calc'});
+}
+
+function renderTimer(el){
+  if(timerState){renderActiveTimer(el);return}
+  const presets=ctx.state.presets||[];
+  const prefill=ctx.state.params?.prefill||null;
+  const init={
+    warmup:prefill?.warmup??10,reps:prefill?.reps??8,
+    effortMin:prefill?Math.floor(prefill.effort/60):1,effortSec:prefill?prefill.effort%60:0,
+    recoveryMin:prefill?Math.floor(prefill.recovery/60):1,recoverySec:prefill?prefill.recovery%60:0,
+    cooldown:prefill?.cooldown??10,
+  };
+  el.innerHTML=`
+    <button class="btn btn-sm mb-16" id="back">← Outils</button>
+    <h1 class="page-title">Fractionné</h1>
+    <div class="card">
+      <h3>Préréglages</h3>
+      <div class="row mb-12">
+        ${presets.length===0?`<span class="text-sm text-muted">Aucun préréglage sauvegardé.</span>`:''}
+        ${presets.map((p,i)=>`
+          <div style="display:flex;align-items:center;gap:4px">
+            <button class="btn btn-sm" data-preset="${i}">${escapeHtml(p.name)}</button>
+            <button class="btn btn-sm btn-danger" data-del-preset="${i}" title="Supprimer">✕</button>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3>Configuration</h3>
+      <div class="field"><label>Échauffement (min)</label><input type="number" id="warmup" value="${init.warmup}" min="0"></div>
+      <div class="field"><label>Nombre de répétitions</label><input type="number" id="reps" value="${init.reps}" min="1"></div>
+      <div class="grid-2">
+        <div class="field"><label>Effort (min)</label><input type="number" id="effortMin" value="${init.effortMin}" min="0"></div>
+        <div class="field"><label>Effort (sec)</label><input type="number" id="effortSec" value="${init.effortSec}" min="0" max="59"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Récup (min)</label><input type="number" id="recoveryMin" value="${init.recoveryMin}" min="0"></div>
+        <div class="field"><label>Récup (sec)</label><input type="number" id="recoverySec" value="${init.recoverySec}" min="0" max="59"></div>
+      </div>
+      <div class="field"><label>Retour au calme (min)</label><input type="number" id="cooldown" value="${init.cooldown}" min="0"></div>
+    </div>
+    <button class="btn btn-primary btn-block mb-16" id="start">DÉMARRER</button>
+    <div class="card">
+      <h3>Sauvegarder un préréglage</h3>
+      <div class="row">
+        <input type="text" id="presetName" placeholder="Ex: 30/30, 400m, Côtes…"
+               style="flex:1;background:var(--paper);border:1px solid var(--border-2);border-radius:6px;color:var(--ink);padding:11px 13px;font-family:inherit">
+        <button class="btn" id="savePreset">Sauver</button>
+      </div>
+    </div>`;
+  el.querySelector('#back').onclick=()=>{ctx.state.params={};ctx.navigate('tools')};
+  el.querySelectorAll('[data-preset]').forEach(b=>{b.onclick=()=>{
+    const p=presets[+b.dataset.preset];
+    el.querySelector('#warmup').value=p.warmup;el.querySelector('#reps').value=p.reps;
+    el.querySelector('#effortMin').value=Math.floor(p.effort/60);el.querySelector('#effortSec').value=p.effort%60;
+    el.querySelector('#recoveryMin').value=Math.floor(p.recovery/60);el.querySelector('#recoverySec').value=p.recovery%60;
+    el.querySelector('#cooldown').value=p.cooldown;
+  }});
+  el.querySelectorAll('[data-del-preset]').forEach(b=>{b.onclick=e=>{
+    e.stopPropagation();
+    const idx=+b.dataset.delPreset;
+    if(!confirm(`Supprimer le préréglage "${presets[idx].name}" ?`))return;
+    ctx.state.presets=presets.filter((_,i)=>i!==idx);
+    ctx.save();renderTimer(el);
+  }});
+  el.querySelector('#start').onclick=()=>{
+    const cfg={
+      warmup:+el.querySelector('#warmup').value*60,reps:+el.querySelector('#reps').value,
+      effort:+el.querySelector('#effortMin').value*60+ +el.querySelector('#effortSec').value,
+      recovery:+el.querySelector('#recoveryMin').value*60+ +el.querySelector('#recoverySec').value,
+      cooldown:+el.querySelector('#cooldown').value*60,
+    };
+    if(cfg.effort<=0){alert('Durée effort invalide.');return}
+    if(cfg.reps<1){alert('Nombre de répétitions invalide.');return}
+    initTimer(cfg);renderActiveTimer(el);
+  };
+  el.querySelector('#savePreset').onclick=()=>{
+    const name=el.querySelector('#presetName').value.trim();
+    if(!name){alert('Nom obligatoire');return}
+    const p={name,warmup:+el.querySelector('#warmup').value,reps:+el.querySelector('#reps').value,
+      effort:+el.querySelector('#effortMin').value*60+ +el.querySelector('#effortSec').value,
+      recovery:+el.querySelector('#recoveryMin').value*60+ +el.querySelector('#recoverySec').value,
+      cooldown:+el.querySelector('#cooldown').value};
+    ctx.state.presets=[...(ctx.state.presets||[]),p];ctx.save();renderTimer(el);
+  };
+}
+
+function initTimer(cfg){
+  const phases=[];
+  if(cfg.warmup>0)phases.push({kind:'warmup',label:'Échauffement',duration:cfg.warmup});
+  for(let i=0;i<cfg.reps;i++){
+    phases.push({kind:'effort',label:'EFFORT',duration:cfg.effort,rep:i+1});
+    if(i<cfg.reps-1&&cfg.recovery>0)phases.push({kind:'recovery',label:'RÉCUPÉRATION',duration:cfg.recovery,rep:i+1});
+  }
+  if(cfg.cooldown>0)phases.push({kind:'cooldown',label:'Retour au calme',duration:cfg.cooldown});
+  timerState={phases,currentIndex:0,remaining:phases[0].duration,running:true,totalReps:cfg.reps};
+}
+
+function renderActiveTimer(el){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null}
+  function render(){
+    const ts=timerState;if(!ts)return;
+    const phase=ts.phases[ts.currentIndex];
+    const progress=1-ts.remaining/phase.duration;
+    const showReps=phase.kind==='effort'||phase.kind==='recovery';
+    el.innerHTML=`
+      <div class="timer-fullscreen">
+        <div style="width:100%;display:flex;justify-content:flex-start;padding-bottom:20px">
+          <button class="btn btn-sm" id="exit">✕ Quitter</button>
+        </div>
+        <div class="timer-phase ${phase.kind}">${phase.label}</div>
+        <div class="timer-display ${phase.kind==='effort'?'text-green':phase.kind==='recovery'?'text-blue':''}">${fmtDurationLong(ts.remaining)}</div>
+        ${showReps?`<div class="timer-reps">Série ${phase.rep} / ${ts.totalReps}</div>`:'<div class="timer-reps">&nbsp;</div>'}
+        <div style="width:100%;max-width:320px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:24px">
+          <div style="height:100%;width:${progress*100}%;background:${phase.kind==='effort'?'var(--accent)':phase.kind==='recovery'?'var(--blue)':'var(--muted)'}"></div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="pause">${ts.running?'Pause':'Reprendre'}</button>
+          <button class="btn" id="skip">Passer</button>
+          <button class="btn btn-danger" id="stop">Arrêter</button>
+        </div>
+      </div>`;
+    el.querySelector('#exit').onclick=stopTimer;
+    el.querySelector('#pause').onclick=()=>{timerState.running=!timerState.running;render()};
+    el.querySelector('#skip').onclick=()=>advancePhase();
+    el.querySelector('#stop').onclick=stopTimer;
+  }
+  function startInterval(){
+    if(timerInterval)clearInterval(timerInterval);
+    timerInterval=setInterval(()=>{
+      if(!timerState||!timerState.running)return;
+      timerState.remaining--;
+      if([3,2,1].includes(timerState.remaining)){beep(880,.1);vibrate(50)}
+      if(timerState.remaining<=0)advancePhase();else render();
+    },1000);
+  }
+  function advancePhase(){
+    if(!timerState)return;
+    timerState.currentIndex++;
+    if(timerState.currentIndex>=timerState.phases.length){stopTimer();return}
+    timerState.remaining=timerState.phases[timerState.currentIndex].duration;
+    const ph=timerState.phases[timerState.currentIndex];
+    if(ph.kind==='effort'){beep(1200,.3);vibrate([120,60,120])}
+    else if(ph.kind==='recovery'){beep(600,.3);vibrate([120,60,120])}
+    else beep(800,.2);
+    render();
+  }
+  function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;timerState=null;if(ctx.state.view==='tools')ctx.rerender()}
+  render();startInterval();
+}
+function beep(freq,duration){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator();const g=audioCtx.createGain();osc.type='sine';osc.frequency.value=freq;osc.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.25,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);osc.start();osc.stop(audioCtx.currentTime+duration)}catch(e){console.warn(e)}}
+function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
+
+function renderCalculator(el){
+  const goalDist=ctx.state.goal?.distance;
+  el.innerHTML=`
+    <button class="btn btn-sm mb-16" id="back">← Outils</button>
+    <h1 class="page-title">Calculateur d'allure</h1>
+    <div class="card">
+      <h3>Données</h3>
+      <div class="field">
+        <label>Distance (km)</label>
+        <input type="number" id="dist" step="0.01" min="0" inputmode="decimal">
+        <div class="row mt-8">
+          ${[5,10,21.1,42.2].map(d=>`<button class="btn btn-sm" data-quick="${d}">${d} km</button>`).join('')}
+          ${goalDist?`<button class="btn btn-sm" data-quick="${goalDist}">Objectif (${goalDist} km)</button>`:''}
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Temps</label><input type="text" id="time" placeholder="hh:mm:ss" inputmode="numeric"></div>
+        <div class="field"><label>Allure (min/km)</label><input type="text" id="pace" placeholder="mm:ss" inputmode="numeric"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Vitesse (km/h)</label><input type="number" id="speed" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>D+ (m)</label><input type="number" id="dplus" min="0" step="1" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Résultats</h3>
+      <div class="stat-value text-blue" id="mainResult" style="font-size:24px">—</div>
+      <div class="text-sm text-muted mt-8" id="resultDetail"></div>
+    </div>`;
+  el.querySelector('#back').onclick=()=>{ctx.state.params={};ctx.navigate('tools')};
+  const distEl=el.querySelector('#dist'),timeEl=el.querySelector('#time'),paceEl=el.querySelector('#pace'),
+        speedEl=el.querySelector('#speed'),dplusEl=el.querySelector('#dplus'),
+        mainEl=el.querySelector('#mainResult'),detailEl=el.querySelector('#resultDetail');
+  const parseTime=str=>{if(!str)return null;const p=str.split(':').map(n=>+n||0);if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*60+p[1];return null};
+  const parsePace=str=>{if(!str)return null;const p=str.split(':').map(n=>+n||0);if(p.length===2)return p[0]*60+p[1];return null};
+  const fmtTime=sec=>{if(!sec||sec<=0)return'';const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.round(sec%60);return h>0?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`};
+  const fmtPaceStr=sec=>{if(!sec||sec<=0)return'';const m=Math.floor(sec/60),s=Math.round(sec%60);return`${m}:${String(s).padStart(2,'0')}`};
+  function recalcFrom(source){
+    const d=parseFloat(distEl.value);const dplus=parseFloat(dplusEl.value)||0;
+    if(!d||d<=0){mainEl.textContent='—';detailEl.textContent='';return}
+    let timeSec=null;
+    if(source==='time')timeSec=parseTime(timeEl.value);
+    else if(source==='pace'){const p=parsePace(paceEl.value);if(p)timeSec=p*d}
+    else if(source==='speed'){const v=parseFloat(speedEl.value);if(v>0)timeSec=(d/v)*3600}
+    if(timeSec===null)timeSec=parseTime(timeEl.value);
+    if(!timeSec||timeSec<=0){mainEl.textContent='—';detailEl.textContent='';return}
+    const pace=timeSec/d;const speed=d/(timeSec/3600);
+    if(source!=='time')timeEl.value=fmtTime(timeSec);
+    if(source!=='pace')paceEl.value=fmtPaceStr(pace);
+    if(source!=='speed')speedEl.value=speed.toFixed(2);
+    const effortDist=d+dplus/100;const effortPace=timeSec/effortDist;
+    mainEl.innerHTML=`${fmtPaceStr(pace)} <span style="font-size:14px;color:var(--muted);font-weight:400">/km</span> · ${fmtTime(timeSec)}`;
+    detailEl.innerHTML=`${speed.toFixed(2)} km/h${dplus>0?`<br>Distance effort (D+/100) : <strong class="text-green">${effortDist.toFixed(2)} km</strong> · Allure effort : <strong class="text-green">${fmtPaceStr(effortPace)}/km</strong>`:''}`;
+  }
+  distEl.oninput=()=>recalcFrom(null);timeEl.oninput=()=>recalcFrom('time');paceEl.oninput=()=>recalcFrom('pace');speedEl.oninput=()=>recalcFrom('speed');dplusEl.oninput=()=>recalcFrom(null);
+  el.querySelectorAll('[data-quick]').forEach(b=>{b.onclick=()=>{distEl.value=b.dataset.quick;recalcFrom(null)}});
+}
+
+/* -------------------- GOAL -------------------- */
+function renderGoal(el){
+  const{state}=ctx;const g=state.goal;let editing=false;
+  function render(){
+    if(!g){el.innerHTML=`<h1 class="page-title">Objectif</h1><div class="empty"><p>Aucun objectif configuré.</p></div>`;return}
+    if(editing){renderForm();return}
+    const days=g.date?daysBetween(new Date(),new Date(g.date)):null;
+    const daysText=days===null?'—':days>=0?`${days} Jours restants`:'Course passée';
+    let progressPct=0;
+    if(g.startDate&&g.date){const total=daysBetween(new Date(g.startDate),new Date(g.date));const done=daysBetween(new Date(g.startDate),new Date());if(total>0)progressPct=Math.max(0,Math.min(100,Math.round((done/total)*100)))}
+    el.innerHTML=`
+      <h1 class="page-title">Objectif</h1>
+      <div class="card"><h3>Course cible</h3><h2 style="font-size:24px;margin:8px 0">${escapeHtml(g.name)}</h2><h4>Distance ${g.distance} km · D+ ${g.dPlus} m · ${fmtDate(g.date)}</h4></div>
+      <div class="card"><h3>Compte à rebours</h3><div class="stat-value text-blue" style="font-size:34px">${daysText}</div></div>
+      <div class="card">
+        <h3>Progression de la préparation</h3>
+        <div class="progress"><div class="progress-bar" style="width:${progressPct}%">${progressPct}%</div></div>
+        <div class="text-xs text-muted mt-8">Début : ${fmtDate(g.startDate)} · Course : ${fmtDate(g.date)}</div>
+      </div>
+      ${(g.secondary&&g.secondary.length>0)?`<div class="card"><h3>Objectifs secondaires</h3>
+        ${g.secondary.map((s,i)=>`<div class="list-item"><div><div style="font-weight:600">${escapeHtml(s.name)}</div><div class="text-xs text-muted">${fmtDate(s.date)} · ${s.distance||0} km · D+ ${s.dPlus||0} m</div></div><button class="btn btn-sm btn-danger" data-del="${i}">✕</button></div>`).join('')}
+      </div>`:''}
+      <button class="btn btn-primary btn-block" id="edit">MODIFIER L'OBJECTIF</button>`;
+    el.querySelector('#edit').onclick=()=>{editing=true;render()};
+    el.querySelectorAll('[data-del]').forEach(b=>{b.onclick=()=>{g.secondary.splice(+b.dataset.del,1);ctx.save();render()}});
+  }
+  function renderForm(){
+    el.innerHTML=`
+      <h1 class="page-title">Modifier l'objectif</h1>
+      <div class="card">
+        <div class="field"><label>Nom de la course</label><input type="text" id="name" value="${escapeHtml(g.name)}"></div>
+        <div class="grid-2">
+          <div class="field"><label>Date de course</label><input type="date" id="date" value="${g.date}"></div>
+          <div class="field"><label>Début préparation</label><input type="date" id="start" value="${g.startDate}"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Distance (km)</label><input type="number" step="0.1" id="dist" value="${g.distance}"></div>
+          <div class="field"><label>D+ (m)</label><input type="number" id="dplus" value="${g.dPlus}"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Objectifs secondaires</h3>
+        <div>${(g.secondary||[]).map((s,i)=>`<div class="list-item"><div><div style="font-weight:600">${escapeHtml(s.name)}</div><div class="text-xs text-muted">${fmtDate(s.date)} · ${s.distance} km</div></div><button class="btn btn-sm btn-danger" data-del-sec="${i}">✕</button></div>`).join('')}</div>
+        <div class="field mt-12">
+          <label>Ajouter un objectif secondaire</label>
+          <div class="grid-2"><input type="text" id="secName" placeholder="Nom"><input type="date" id="secDate"></div>
+          <div class="grid-2 mt-8"><input type="number" id="secDist" placeholder="Distance km" step="0.1"><input type="number" id="secDplus" placeholder="D+ m"></div>
+          <button class="btn btn-sm mt-8" id="addSec">+ Ajouter</button>
+        </div>
+      </div>
+      <div class="row mb-16"><button class="btn" id="cancel">Annuler</button><button class="btn btn-primary" id="save">Enregistrer</button></div>`;
+    el.querySelector('#cancel').onclick=()=>{editing=false;render()};
+    el.querySelector('#save').onclick=()=>{
+      g.name=el.querySelector('#name').value.trim();g.date=el.querySelector('#date').value;g.startDate=el.querySelector('#start').value;
+      g.distance=+el.querySelector('#dist').value||0;g.dPlus=+el.querySelector('#dplus').value||0;
+      ctx.save();editing=false;render();
+    };
+    el.querySelector('#addSec').onclick=()=>{
+      const name=el.querySelector('#secName').value.trim();if(!name)return;
+      g.secondary=g.secondary||[];
+      g.secondary.push({name,date:el.querySelector('#secDate').value,distance:+el.querySelector('#secDist').value||0,dPlus:+el.querySelector('#secDplus').value||0});
+      ctx.save();renderForm();
+    };
+    el.querySelectorAll('[data-del-sec]').forEach(b=>{b.onclick=()=>{g.secondary.splice(+b.dataset.delSec,1);ctx.save();renderForm()}});
+  }
+  render();
+}
+
+/* -------------------- TRAINING (avec génération auto) -------------------- */
+const TYPES=['Fractionnés','Footing','Sortie Longue','Côtes'];
+
+function renderTraining(el){
+  const{state}=ctx;
+  if(!state.plan)state.plan={weeks:[]};
+  if(!state.plan.weeks)state.plan.weeks=[];
+  state.plan.weeks.forEach((w,i)=>{if(!w.id)w.id=uid();if(!w.number)w.number=i+1;if(!w.sessions)w.sessions=[]});
+
+  function render(){
+    el.innerHTML=`
+      <h1 class="page-title">Entraînement</h1>
+      <div class="row mb-16">
+        <button class="btn btn-primary btn-sm" id="addWeek">+ Ajouter une semaine</button>
+        ${state.goal?.name?`<button class="btn btn-success btn-sm" id="autoPlan">GÉNÉRER UN PLAN AUTO</button>`:''}
+      </div>
+      <div id="weeks">
+        ${state.plan.weeks.length===0?`<div class="empty"><p>Aucune semaine dans votre plan.<br>Ajoutez une semaine ou utilisez la génération automatique.</p></div>`:state.plan.weeks.map((w,wi)=>renderWeek(w,wi)).join('')}
+      </div>`;
+    el.querySelector('#addWeek').onclick=()=>{
+      const lastWeek=state.plan.weeks[state.plan.weeks.length-1];
+      let startDate=todayISO();
+      if(lastWeek?.startDate){const d=new Date(lastWeek.startDate);d.setDate(d.getDate()+7);startDate=d.toISOString().slice(0,10)}
+      state.plan.weeks.push({id:uid(),number:state.plan.weeks.length+1,startDate,sessions:[]});
+      ctx.save();render();
+    };
+    const autoBtn=el.querySelector('#autoPlan');
+    if(autoBtn)autoBtn.onclick=()=>{
+      if(state.plan.weeks.length>0&&!confirm('Le plan actuel sera remplacé. Continuer ?'))return;
+      generateAutoPlan(state.goal);
+      ctx.save();render();
+    };
+    el.querySelectorAll('.accordion-header').forEach(h=>{h.onclick=()=>h.parentElement.classList.toggle('open')});
+    el.querySelectorAll('[data-add-session]').forEach(b=>{b.onclick=e=>{e.stopPropagation();openSessionForm(+b.dataset.addSession)}});
+    el.querySelectorAll('[data-session]').forEach(s=>{s.onclick=()=>ctx.navigate('training',{sessionId:s.dataset.session})});
+    el.querySelectorAll('[data-del-week]').forEach(b=>{b.onclick=e=>{
+      e.stopPropagation();if(!confirm('Supprimer cette semaine ?'))return;
+      state.plan.weeks.splice(+b.dataset.delWeek,1);state.plan.weeks.forEach((w,i)=>w.number=i+1);ctx.save();render();
+    }});
+  }
+
+  function renderWeek(w,wi){
+    const completed=w.sessions.filter(s=>s.completed).length;const total=w.sessions.length;
+    return`<div class="accordion">
+      <button class="accordion-header">
+        <div><div style="font-weight:700">SEMAINE ${w.number}</div><div class="text-xs text-muted">${w.startDate?fmtDate(w.startDate):'—'} · ${completed}/${total} séances</div></div>
+        <div class="chev">▾</div>
+      </button>
+      <div class="accordion-body">
+        ${w.sessions.length===0?`<div class="text-sm text-muted mb-8">Aucune séance.</div>`:''}
+        ${w.sessions.map(s=>`<div class="session-item ${s.completed?'completed':''}" data-session="${s.id}">
+          <div><div class="session-title">${s.completed?'✓ ':''}${escapeHtml(s.title||s.type)}</div><div class="session-meta">${s.type} · ${s.distance||0} km${s.dPlus?' · D+ '+s.dPlus+' m':''}</div></div>
+          ${s.completed?'<span class="check">✓</span>':''}
+        </div>`).join('')}
+        <div class="row mt-8">
+          <button class="btn btn-sm" data-add-session="${wi}">+ Séance</button>
+          <button class="btn btn-sm btn-danger" data-del-week="${wi}">Supprimer semaine</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function openSessionForm(wi){
+    const type=prompt(`Type de séance (${TYPES.join(', ')})`,'Footing');
+    if(!type||!TYPES.includes(type))return;
+    const title=prompt('Titre de la séance',type);
+    if(title===null)return;
+    const distance=parseFloat(prompt('Distance (km)','10'))||0;
+    const dPlus=parseFloat(prompt('D+ (m)','0'))||0;
+    const session={id:uid(),type,title:title||type,distance,dPlus,duration:Math.round(distance*6),notes:'',completed:false};
+    state.plan.weeks[wi].sessions.push(session);ctx.save();render();
+  }
+
+  render();
+}
+
+/** Génère un plan d'entraînement progressif basé sur l'objectif. */
+function generateAutoPlan(goal){
+  const weeks=[];
+  if(!goal||!goal.date||!goal.distance){alert('Objectif incomplet (date et distance requis).');return}
+  const start=goal.startDate?new Date(goal.startDate):new Date();
+  const race=new Date(goal.date);
+  const totalWeeks=Math.max(4,Math.ceil(daysBetween(start,race)/7));
+  // Semaine de récupération toutes les 4 semaines
+  for(let i=0;i<totalWeeks;i++){
+    const weekStart=new Date(start);weekStart.setDate(weekStart.getDate()+i*7);
+    const isRecovery=(i+1)%4===0;
+    const week={
+      id:uid(),number:i+1,startDate:weekStart.toISOString().slice(0,10),
+      sessions:buildWeekSessions(goal,i,totalWeeks,isRecovery),
+    };
+    weeks.push(week);
+  }
+  ctx.state.plan.weeks=weeks;
+}
+
+function buildWeekSessions(goal,i,totalWeeks,isRecovery){
+  const progress=(i+1)/totalWeeks;
+  const baseDist=goal.distance*(0.35+0.4*progress);
+  const sessions=[];
+  // Footing facile
+  sessions.push({
+    id:uid(),type:'Footing',title:`Footing facile`,
+    distance:+(baseDist*0.5).toFixed(1),duration:Math.round(baseDist*0.5*6),dPlus:0,
+    notes:'Allure conversationnelle, zone 2.',completed:false,
+  });
+  // Fractionné (sauf semaine de récupération)
+  if(!isRecovery){
+    sessions.push({
+      id:uid(),type:'Fractionnés',title:`Fractionné ${progress<0.5?'court':'long'}`,
+      distance:+(baseDist*0.4).toFixed(1),duration:Math.round(baseDist*0.4*5),dPlus:0,
+      notes:`${progress<0.5?'8 × 30/30':'6 × 3 min effort / 1 min récup'}`,completed:false,
+    });
+  }
+  // Sortie longue
+  sessions.push({
+    id:uid(),type:'Sortie Longue',title:`Sortie longue`,
+    distance:+(baseDist*1.2).toFixed(1),duration:Math.round(baseDist*1.2*6),dPlus:Math.round(goal.dPlus*progress*0.3),
+    notes:'Allure trail, gestion de l\'effort.',completed:false,
+  });
+  // Côtes (1 semaine sur 2)
+  if(i%2===1&&!isRecovery){
+    sessions.push({
+      id:uid(),type:'Côtes',title:`Côtes`,
+      distance:+(baseDist*0.3).toFixed(1),duration:Math.round(baseDist*0.3*5),dPlus:Math.round(goal.dPlus*progress*0.5),
+      notes:'10 × 45 sec côte / descente récup.',completed:false,
+    });
+  }
+  return sessions;
+}
+
+/* -------------------- SESSION DETAIL -------------------- */
+function renderSession(el,sessionId){
+  const{state}=ctx;let found=null;
+  for(const w of state.plan.weeks){const s=w.sessions.find(x=>x.id===sessionId);if(s){found={week:w,session:s};break}}
+  if(!found){ctx.navigate('training');return}
+  const{week,session}=found;
+  function render(){
+    el.innerHTML=`
+      <button class="btn btn-sm mb-16" id="back">← Entraînement</button>
+      <h1 class="page-title">${escapeHtml(session.title)}</h1>
+      <div class="text-sm text-muted mb-16">Semaine ${week.number} · ${session.type}</div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-value text-blue">${session.distance||0}</div><div class="stat-label">km</div></div>
+        <div class="stat"><div class="stat-value text-blue">${session.duration||0}</div><div class="stat-label">min</div></div>
+        <div class="stat"><div class="stat-value text-green">${session.dPlus||0}</div><div class="stat-label">m D+</div></div>
+      </div>
+      <div class="card"><h3>Consignes</h3><textarea id="notes" placeholder="Zones cibles, consignes…">${escapeHtml(session.notes||'')}</textarea></div>
+      <div class="row mb-16">
+        <button class="btn btn-success" id="complete" ${session.completed?'disabled':''}>${session.completed?'✓ DÉJÀ RÉALISÉE':'MARQUER COMME RÉALISÉE'}</button>
+        ${(session.type==='Fractionnés'||session.type==='Côtes')?`<button class="btn btn-primary" id="openTimer">OUVRIR LE MINUTEUR</button>`:''}
+      </div>
+      <button class="btn btn-danger btn-block" id="delete">Supprimer la séance</button>`;
+    el.querySelector('#back').onclick=()=>ctx.navigate('training');
+    el.querySelector('#notes').onchange=e=>{session.notes=e.target.value;ctx.save()};
+    el.querySelector('#complete').onclick=async()=>{
+      session.completed=true;session.completedDate=todayISO();
+      const act={id:'plan-'+session.id,title:session.title,date:session.completedDate,
+        type:session.type==='Sortie Longue'?'Trail':'Course à pied',
+        distance:session.distance||0,duration:(session.duration||0)*60,movingTime:(session.duration||0)*60,
+        elevationGain:session.dPlus||0,elevationLoss:0,avgPace:session.distance?(session.duration*60)/session.distance:0,
+        avgHR:null,maxHR:null,description:session.notes||'',source:'manual'};
+      await ctx.db.putActivities([act]);
+      state.activities=await ctx.db.getAllActivities();ctx.save();render();
+    };
+    const timerBtn=el.querySelector('#openTimer');
+    if(timerBtn)timerBtn.onclick=()=>{
+      const presets=state.presets||[];
+      const matched=presets.find(p=>p.name.toLowerCase()===(session.title||'').toLowerCase());
+      ctx.navigate('tools',{tool:'timer',prefill:matched||null});
+    };
+    el.querySelector('#delete').onclick=()=>{
+      if(!confirm('Supprimer cette séance ?'))return;
+      const idx=week.sessions.indexOf(session);week.sessions.splice(idx,1);ctx.save();ctx.navigate('training');
+    };
+  }
+  render();
+}
+
+/* -------------------- PROFILE -------------------- */
+function renderProfile(el){
+  const{state}=ctx;const p=state.profile||{};
+  el.innerHTML=`
+    <h1 class="page-title">Profil & Paramètres</h1>
+    <div class="card">
+      <h3>Profil</h3>
+      <div class="row mb-16">
+        <div class="avatar-btn" style="width:66px;height:66px;cursor:default" id="photoPreview">
+          ${p.photo?`<img src="${p.photo}" alt="">`:`<span>${(p.name||'?')[0].toUpperCase()}</span>`}
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+        <button class="btn btn-sm" id="photoBtn">Changer la photo</button>
+      </div>
+      <div class="field"><label>Nom</label><input type="text" id="name" value="${escapeHtml(p.name||'')}"></div>
+      <div class="grid-2">
+        <div class="field"><label>Âge</label><input type="number" id="age" value="${p.age||''}"></div>
+        <div class="field"><label>Poids (kg)</label><input type="number" step="0.1" id="weight" value="${p.weight||''}"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>VMA (km/h)</label><input type="number" step="0.1" id="vma" value="${p.vma||''}"></div>
+        <div class="field"><label>FC Max</label><input type="number" id="maxHR" value="${p.maxHR||''}"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="saveProfile">Enregistrer</button>
+    </div>
+    <div class="card">
+      <h3>Import Strava</h3>
+      <p class="text-sm text-muted mb-12">Importer ou réimporter un export Strava (.zip). Les doublons sont automatiquement ignorés.</p>
+      <input type="file" id="zipInput" accept=".zip">
+      <div class="text-sm text-muted mt-8" id="zipStatus"></div>
+    </div>
+    <div class="card">
+      <h3>Sauvegarde & Restauration</h3>
+      <p class="text-sm text-muted mb-12">Transférez vos données entre appareils via un fichier JSON.</p>
+      <div class="row mb-8">
+        <button class="btn" id="exportBtn">Exporter mes données (JSON)</button>
+        <input type="file" id="importJson" accept="application/json,.json" style="display:none">
+        <button class="btn" id="importBtn">Restaurer une sauvegarde</button>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--accent)">
+      <h3 style="color:var(--accent)">Zone de danger</h3>
+      <p class="text-sm text-muted mb-12">Efface toutes les données (profil, objectif, plan, activités) du navigateur.</p>
+      <button class="btn btn-danger" id="resetBtn">Réinitialiser l'application</button>
+    </div>`;
+  const photoInput=el.querySelector('#photoInput');
+  el.querySelector('#photoBtn').onclick=()=>photoInput.click();
+  photoInput.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{p.photo=r.result;el.querySelector('#photoPreview').innerHTML=`<img src="${p.photo}" alt="">`};
+    r.readAsDataURL(f);
+  };
+  el.querySelector('#saveProfile').onclick=()=>{
+    state.profile={...p,name:el.querySelector('#name').value.trim()||p.name,
+      age:+el.querySelector('#age').value||null,weight:+el.querySelector('#weight').value||null,
+      vma:+el.querySelector('#vma').value||null,maxHR:+el.querySelector('#maxHR').value||null};
+    ctx.save();ctx.rerender();
+  };
+  const zipStatus=el.querySelector('#zipStatus');
+  el.querySelector('#zipInput').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    zipStatus.textContent='Analyse…';
+    try{
+      const parsed=await parseStravaZip(f,(n,total)=>zipStatus.textContent=`Analyse ${n}/${total}…`);
+      const existingIds=new Set(state.activities.map(a=>a.stravaId).filter(Boolean));
+      const existingKeys=new Set(state.activities.map(a=>`${a.date}|${(a.distance||0).toFixed(3)}`));
+      const newOnes=parsed.filter(a=>{
+        if(a.stravaId&&existingIds.has(a.stravaId))return false;
+        if(existingKeys.has(`${a.date}|${(a.distance||0).toFixed(3)}`))return false;
+        return true;
+      });
+      await ctx.db.putActivities(newOnes);
+      state.activities=await ctx.db.getAllActivities();
+      zipStatus.innerHTML=`<span class="text-green">${newOnes.length} nouvelle(s) activité(s) importée(s) (${parsed.length-newOnes.length} doublon(s) ignoré(s)).</span>`;
+    }catch(err){
+      console.error(err);
+      zipStatus.innerHTML=`<span style="color:var(--accent)">Erreur : ${escapeHtml(err.message)}</span>`;
+    }
+  };
+  el.querySelector('#exportBtn').onclick=()=>{
+    const data={version:2,exportedAt:new Date().toISOString(),profile:state.profile,goal:state.goal,plan:state.plan,presets:state.presets,activities:state.activities};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download=`trail-mannager-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);
+  };
+  const importJson=el.querySelector('#importJson');
+  el.querySelector('#importBtn').onclick=()=>importJson.click();
+  importJson.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=async()=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(!confirm('Cette action remplacera toutes vos données actuelles. Continuer ?'))return;
+        state.profile=data.profile;state.goal=data.goal;state.plan=data.plan;state.presets=data.presets||[];
+        await ctx.db.clearActivities();
+        if(data.activities?.length)await ctx.db.putActivities(data.activities);
+        state.activities=await ctx.db.getAllActivities();ctx.save();
+        alert('Données restaurées.');ctx.navigate('home');
+      }catch(err){alert('Fichier invalide : '+err.message)}
+    };
+    r.readAsText(f);
+  };
+  el.querySelector('#resetBtn').onclick=async()=>{
+    if(!confirm('Supprimer TOUTES les données ? Cette action est irréversible.'))return;
+    if(!confirm('Vraiment sûr ?'))return;
+    localStorage.clear();await ctx.db.clearActivities();location.reload();
+  };
+}
+
+/* -------------------- ICONS -------------------- */
+function homeIcon(){return'<svg viewBox="0 0 24 24"><path d="M3 10L12 3l9 7v11a2 2 0 01-2 2h-4v-7H9v7H5a2 2 0 01-2-2z"/></svg>'}
+function listIcon(){return'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'}
+function wrenchIcon(){return'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 105.4 5.4l-1.3 5.4-5.4 1.3a4 4 0 00-5.4-5.4L6.7 7.7l5.4-1.3z"/></svg>'}
+function targetIcon(){return'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'}
+function playIcon(){return'<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>'}
+function mountainIcon(){return'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 5 8 3-4 4 7z"/></svg>'}
+
+/* -------------------- APP -------------------- */
+const app=document.getElementById('app');
+const state={profile:null,goal:null,plan:{weeks:[]},presets:[],activities:[],view:'home',params:{}};
+ctx.state=state;ctx.navigate=navigate;ctx.save=()=>saveState(state);ctx.rerender=renderApp;
+
+function navigate(view,params={}){state.view=view;state.params=params;renderApp();window.scrollTo(0,0)}
+
+function renderApp(){
+  app.innerHTML=`
+    <header class="app-header">
+      <button class="avatar-btn" id="avatarBtn" aria-label="Profil">
+        ${state.profile?.photo?`<img src="${state.profile.photo}" alt="">`:`<span>${((state.profile?.name||'?')[0]||'?').toUpperCase()}</span>`}
+        <span class="avatar-edit">✎</span>
+      </button>
+      <div class="brand">${mountainIcon()}<span>TRAIL MANNAGER</span></div>
+    </header>
+    <main id="view" class="container"></main>
+    <nav class="tabbar">
+      ${tab('home','Accueil',homeIcon())}
+      ${tab('activities','Activités',listIcon())}
+      ${tab('tools','Outils',wrenchIcon())}
+      ${tab('goal','Objectif',targetIcon())}
+      ${tab('training','Entraînement',playIcon())}
+    </nav>`;
+  app.querySelector('#avatarBtn').onclick=()=>navigate('profile');
+  app.querySelectorAll('.tabbar button').forEach(b=>{b.onclick=()=>navigate(b.dataset.view)});
+  const view=app.querySelector('#view');
+  switch(state.view){
+    case 'home':renderHome(view);break;
+    case 'activities':if(state.params.activityId)renderActivityDetail(view,state.params.activityId);else renderActivities(view);break;
+    case 'tools':if(state.params.tool==='timer')renderTimer(view);else if(state.params.tool==='calc')renderCalculator(view);else renderTools(view);break;
+    case 'goal':renderGoal(view);break;
+    case 'training':if(state.params.sessionId)renderSession(view,state.params.sessionId);else renderTraining(view);break;
+    case 'profile':renderProfile(view);break;
+    default:renderHome(view);
+  }
+}
+function tab(id,label,icon){const active=state.view===id;return`<button data-view="${id}" class="${active?'active':''}">${icon}<span>${label}</span></button>`}
+
+/* -------------------- BOOT -------------------- */
+async function init(){
+  const saved=loadState();
+  if(!saved.profile){
+    renderOnboarding(app,async(data)=>{
+      state.profile=data.profile;state.goal=data.goal;state.activities=data.activities||[];
+      state.plan={weeks:[]};state.presets=[];
+      await ctx.db.putActivities(state.activities);
+      state.activities=await ctx.db.getAllActivities();
+      ctx.save();renderApp();
+    });
+    return;
+  }
+  Object.assign(state,saved);
+  state.activities=await ctx.db.getAllActivities();
+  renderApp();
+}
+init();
+</script>
+</body>
+</html>
